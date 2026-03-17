@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SymptomCheck - Diagnostic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .header-container { text-align: center; margin-bottom: 40px; }
+        .header-container h1 { font-size: 2.2rem; color: #1e293b; margin: 0; font-weight: 800; letter-spacing: -0.5px; }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-wrapper { position: relative; margin-bottom: 15px; }
+        .search-box {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            background-color: #f8fafc;
+        }
+        .search-box:focus { outline: none; border-color: var(--primary); background-color: #fff; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15); }
+
+        .btn-add {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-add:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+
+        .symptoms-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            border: 1px solid #bae6fd;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 30px;
+            padding: 12px;
+            background-color: transparent;
+            color: var(--danger);
+            text-decoration: none;
+            border-radius: 10px;
+            border: 1px solid #fca5a5;
+            font-weight: 500;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+        .btn-reset:hover { background-color: #fef2f2; }
+
+        .section-title { font-size: 1.25rem; font-weight: 600; margin-top: 0; margin-bottom: 20px; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .empty-state svg { width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 16px; }
+
+        .result-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+            border-left: 6px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result-title {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: capitalize;
+            letter-spacing: -0.5px;
+        }
+        .result-prob { font-weight: 800; color: #1e293b; font-size: 1.6rem; background: #e2e8f0; padding: 4px 12px; border-radius: 8px; }
+
+        .progress-bg { background-color: #e2e8f0; height: 10px; border-radius: 5px; width: 100%; overflow: hidden; margin-bottom: 16px; }
+        .progress-fill { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #38bdf8, #0284c7); transition: width 0.5s ease-out; }
+
+        .result-desc { font-size: 1rem; font-weight: 500; color: #334155; margin-bottom: 20px; }
+
+        .precautions-box { background: white; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .precautions-title { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .precautions-list { margin: 0; padding-left: 0; list-style: none; }
+        .precautions-list li { font-size: 0.95rem; color: #475569; padding: 6px 0; display: flex; align-items: flex-start; gap: 8px; text-transform: capitalize; border-bottom: 1px solid #f1f5f9; }
+        .precautions-list li:last-child { border-bottom: none; }
+        .precautions-list li::before { content: "✓"; color: var(--success); font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .result-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .result-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>SymptomCheck</h1>
+    </div>
+
+    <div class="layout-grid">
+
+        <div class="glass-panel">
+            <h2 class="section-title">Analiză Simptome</h2>
+
+            <form action="/" method="POST">
+                <div class="search-wrapper">
+                    <input list="symptoms-list" name="symptom_name" class="search-box" placeholder="Ex: fever, headache, nausea..." required autocomplete="off">
+                    <datalist id="symptoms-list">
+                        {% for sym in all_symptoms %}
+                            <option value="{{ sym }}">{{ sym.replace('_', ' ').capitalize() }}</option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <button type="submit" class="btn-add">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Adaugă Simptom
+                </button>
+            </form>
+
+            <div style="margin-top: 30px;">
+                <span style="font-size: 0.9rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Simptome confirmate:</span>
+
+                <div class="symptoms-container">
+                    {% if observed_symptoms %}
+                        {% for sym, val in observed_symptoms.items() %}
+                            {% if val == 1 %}
+                                <div class="badge">
+                                    {{ sym.replace('_', ' ') }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #94a3b8; font-size: 0.95rem; margin-top: 10px; font-style: italic;">Niciun simptom înregistrat momentan.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if observed_symptoms %}
+                <a href="/reset" class="btn-reset">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Resetează Evaluarea
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="glass-panel">
+            <h2 class="section-title">Probabilități de Diagnostic</h2>
+
+            {% if not observed_symptoms %}
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    <p>Introduceți simptomele în panoul din stânga.<br>Motorul inteligent va calcula automat cele mai probabile afecțiuni.</p>
+                </div>
+            {% else %}
+                {% for diag in diagnoses %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3 class="result-title">
+                            {{ diag.name }}
+                        </h3>
+                        <span class="result-prob">{{ (diag.probability * 100)|round(1) }}%</span>
+                    </div>
+
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width: {{ diag.probability * 100 }}%;"></div>
+                    </div>
+
+                    <p class="result-desc">{{ diag.description }}</p>
+
+                    {% if diag.precautions %}
+                        <div class="precautions-box">
+                            <div class="precautions-title">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Măsuri de prim ajutor:
+                            </div>
+                            <ul class="precautions-list">
+                                {% for prec in diag.precautions %}
+                                    <li>{{ prec }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>
